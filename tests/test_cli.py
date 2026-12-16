@@ -32,7 +32,9 @@ def test_schedule_runs_after_a_typed_yes(
     monkeypatch.setattr("sys.stdin", Terminal("yes\n"))
     assert cli.main(["schedule", "30"]) == 0
     assert scheduled == [30]
-    assert "scheduled in 30 min" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "unsaved work may be lost" in output
+    assert "scheduled in 30 min" in output
 
 
 @pytest.mark.parametrize("answer", ["\n", "y\n", "no\n", ""])

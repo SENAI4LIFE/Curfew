@@ -34,9 +34,11 @@ def main() -> int:
     def schedule() -> None:
         try:
             delay = power.validate_minutes(minutes.get())
-            question = f"Shut down this computer in {delay} min?"
             if not messagebox.askokcancel(
-                "Curfew", question, icon=messagebox.WARNING, default=messagebox.CANCEL
+                "Curfew",
+                power.confirmation_question(delay),
+                icon=messagebox.WARNING,
+                default=messagebox.CANCEL,
             ):
                 return
             power.schedule(delay)

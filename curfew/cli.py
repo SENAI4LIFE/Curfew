@@ -44,7 +44,7 @@ def confirm(minutes: int, stdin: TextIO) -> bool:
     """
     if not stdin.isatty():
         raise UsageError("schedule asks for confirmation and needs an interactive terminal")
-    print(f"Shut down this computer in {minutes} min? Type yes to confirm: ", end="", flush=True)
+    print(f"{power.confirmation_question(minutes)}\nType yes to confirm: ", end="", flush=True)
     return stdin.readline().strip().lower() == "yes"
 
 

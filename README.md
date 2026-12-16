@@ -65,6 +65,9 @@ The delay is a whole number of minutes from 1 to 1440 (24 hours). On Windows a s
 is already pending must be cancelled before another one can be scheduled; on Ubuntu the new
 delay replaces the pending one.
 
+Save your work before the delay ends: the system closes open programs when it shuts down, and
+Windows forces them to close without asking to save.
+
 ### Safeguards and their limits
 
 - Scheduling always asks for confirmation. The window's dialog defaults to Cancel, and

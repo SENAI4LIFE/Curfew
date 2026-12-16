@@ -55,6 +55,18 @@ def validate_minutes(value: int | str) -> int:
     return value
 
 
+def confirmation_question(minutes: int) -> str:
+    """Return the question that the window and the terminal ask before scheduling.
+
+    It names the risk to unsaved work because ``shutdown.exe`` forces programs to close
+    whenever its delay is greater than zero, and has no option to turn that off.
+    """
+    return (
+        f"Shut down this computer in {minutes} min? "
+        "Open programs will be closed and unsaved work may be lost."
+    )
+
+
 def windows_system_directory() -> str:
     """Return the Windows system directory as reported by the kernel."""
     import ctypes
