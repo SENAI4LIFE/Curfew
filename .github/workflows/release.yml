@@ -41,17 +41,16 @@ jobs:
       - name: Check that the window opens
         shell: pwsh
         run: |
-          $process = Start-Process -FilePath dist/Curfew.exe -PassThru
-          $title = ""
+          $launcher = Start-Process -FilePath dist/Curfew.exe -PassThru
+          $titles = @()
           foreach ($attempt in 1..30) {
             Start-Sleep -Seconds 1
-            $process.Refresh()
-            if ($process.HasExited) { throw "Curfew.exe exited with $($process.ExitCode)" }
-            $title = $process.MainWindowTitle
-            if ($title) { break }
+            if ($launcher.HasExited) { throw "Curfew.exe exited with $($launcher.ExitCode)" }
+            $titles = @(Get-Process -Name Curfew | ForEach-Object MainWindowTitle | Where-Object { $_ })
+            if ($titles) { break }
           }
-          Stop-Process -Id $process.Id -Force
-          if ($title -ne "Curfew") { throw "unexpected window title: '$title'" }
+          Get-Process -Name Curfew | Stop-Process -Force
+          if ("$titles" -ne "Curfew") { throw "unexpected window titles: '$titles'" }
       - name: Write the checksum
         shell: bash
         run: cd dist && sha256sum Curfew.exe > Curfew.exe.sha256
