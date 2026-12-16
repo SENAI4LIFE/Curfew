@@ -24,13 +24,18 @@ system.
 
 - Windows 10 or newer, or Ubuntu 22.04 or newer
 - Python 3.11 or newer with Tk, which the python.org installer for Windows includes; on Ubuntu
-  install `python3-tk`
+  install `python3-tk`. `Curfew.exe` for Windows carries its own and needs neither.
 
 ## Installation
 
 ### Windows
 
-Install from a checkout with pipx (recommended) or pip:
+Download `Curfew.exe` from the [releases page](https://github.com/SENAI4LIFE/Curfew/releases)
+and run it; it opens the window and needs no Python. The file is not code-signed, so Windows
+SmartScreen may ask for confirmation on the first run. `Curfew.exe.sha256` holds its SHA-256
+checksum, which `Get-FileHash Curfew.exe` must reproduce.
+
+For the terminal command as well, install from a checkout with pipx (recommended) or pip:
 
 ```
 pipx install .

@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build Curfew.exe
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Check that the tag matches the package version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "v$(python -c 'import curfew; print(curfew.__version__)')" = "$GITHUB_REF_NAME"
+      - name: Install the packaging tool from the hash-locked requirements
+        run: python -m pip install --require-hashes -r requirements-exe.txt
+      - name: Build
+        shell: bash
+        run: |
+          echo "from curfew.gui import main; main()" > "$RUNNER_TEMP/entry.py"
+          python -m PyInstaller --onefile --windowed --name Curfew \
+            --icon curfew/assets/curfew.ico --collect-data curfew --paths . \
+            "$RUNNER_TEMP/entry.py"
+      - name: Check that the window opens
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath dist/Curfew.exe -PassThru
+          $title = ""
+          foreach ($attempt in 1..30) {
+            Start-Sleep -Seconds 1
+            $process.Refresh()
+            if ($process.HasExited) { throw "Curfew.exe exited with $($process.ExitCode)" }
+            $title = $process.MainWindowTitle
+            if ($title) { break }
+          }
+          Stop-Process -Id $process.Id -Force
+          if ($title -ne "Curfew") { throw "unexpected window title: '$title'" }
+      - name: Write the checksum
+        shell: bash
+        run: cd dist && sha256sum Curfew.exe > Curfew.exe.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: curfew-windows
+          path: |
+            dist/Curfew.exe
+            dist/Curfew.exe.sha256
+          if-no-files-found: error
+
+  draft:
+    name: draft the release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: curfew-windows
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" Curfew.exe Curfew.exe.sha256
+          --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
+          --title "Curfew ${GITHUB_REF_NAME#v}"
