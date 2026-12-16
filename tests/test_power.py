@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -85,3 +86,10 @@ def test_schedule_runs_nothing_for_an_invalid_delay(monkeypatch: pytest.MonkeyPa
 def test_run_command_reports_a_failing_command(tmp_path: Path) -> None:
     with pytest.raises(CommandError):
         power.run_command([str(tmp_path / "absent")])
+
+
+def test_run_command_keeps_accents_in_the_system_message() -> None:
+    message = "caf\u00e9".encode("oem" if sys.platform == "win32" else "utf-8")
+    script = f"import sys; sys.stderr.buffer.write({message!r}); sys.exit(1)"
+    with pytest.raises(CommandError, match="^caf\u00e9$"):
+        power.run_command([sys.executable, "-c", script])

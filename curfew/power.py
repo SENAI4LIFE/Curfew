@@ -101,13 +101,17 @@ def cancel_arguments(platform: str | None = None) -> list[str]:
 
 
 def run_command(command: Sequence[str]) -> None:
-    """Run ``command`` without a shell; raise ``CommandError`` unless it exits with 0."""
+    """Run ``command`` without a shell; raise ``CommandError`` unless it exits with 0.
+
+    On Windows the output is decoded as the OEM code page, which is what ``shutdown.exe``
+    writes; Python would assume the ANSI code page or UTF-8, depending on its version.
+    """
     try:
         result = subprocess.run(
             list(command),
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            text=True,
+            encoding="oem" if sys.platform == "win32" else None,
             errors="replace",
             timeout=COMMAND_TIMEOUT_SECONDS,
             check=False,
