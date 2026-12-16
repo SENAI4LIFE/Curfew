@@ -99,7 +99,8 @@ python -m pytest
 ruff check .
 ```
 
-The tests never run the real shutdown command.
+The tests never run the real shutdown command. [CONTRIBUTING.md](CONTRIBUTING.md) describes
+the layout and the rules a change has to keep.
 
 ## License
 
