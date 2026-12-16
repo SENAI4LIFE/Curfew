@@ -73,5 +73,6 @@ def main() -> int:
         row=2, column=0, columnspan=3, sticky="w"
     )
 
+    root.eval("tk::PlaceWindow . center")
     root.mainloop()
     return 0
