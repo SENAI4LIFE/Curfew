@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  windows:
     name: build Curfew.exe
     runs-on: windows-latest
     timeout-minutes: 15
@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: test "v$(python -c 'import curfew; print(curfew.__version__)')" = "$GITHUB_REF_NAME"
       - name: Install the packaging tool from the hash-locked requirements
-        run: python -m pip install --require-hashes -r requirements-exe.txt
+        run: python -m pip install --require-hashes -r requirements-build.txt
       - name: Build
         shell: bash
         run: |
@@ -62,10 +62,50 @@ jobs:
             dist/Curfew.exe.sha256
           if-no-files-found: error
 
+  linux:
+    name: build the Linux program
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Check that the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: test "v$(python -c 'import curfew; print(curfew.__version__)')" = "$GITHUB_REF_NAME"
+      - name: Install the packaging tool from the hash-locked requirements
+        run: python -m pip install --require-hashes -r requirements-build.txt
+      - name: Build
+        run: |
+          echo "from curfew.gui import main; main()" > "$RUNNER_TEMP/entry.py"
+          python -m PyInstaller --onefile --windowed --strip --name curfew \
+            --collect-data curfew --paths . "$RUNNER_TEMP/entry.py"
+      - name: Check that the window stays open
+        run: |
+          status=0
+          xvfb-run -a timeout 10 dist/curfew || status=$?
+          test "$status" -eq 124
+      - name: Pack the program with its menu entry and icon
+        run: |
+          cp curfew/assets/curfew.desktop dist/curfew.desktop
+          cp curfew/assets/curfew-256.png dist/curfew.png
+          tar -C dist -czf curfew-linux-x86_64.tar.gz curfew curfew.desktop curfew.png
+          sha256sum curfew-linux-x86_64.tar.gz > curfew-linux-x86_64.tar.gz.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: curfew-linux
+          path: |
+            curfew-linux-x86_64.tar.gz
+            curfew-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+
   draft:
     name: draft the release
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [windows, linux]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -73,11 +113,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: curfew-windows
+          merge-multiple: true
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" Curfew.exe Curfew.exe.sha256
+          curfew-linux-x86_64.tar.gz curfew-linux-x86_64.tar.gz.sha256
           --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
           --title "Curfew ${GITHUB_REF_NAME#v}"

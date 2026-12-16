@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Curfew
+Comment=Schedule or cancel the shutdown of this computer
+Exec=curfew
+Icon=curfew
+Terminal=false
+Categories=Utility;

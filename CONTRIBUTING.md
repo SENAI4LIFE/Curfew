@@ -22,12 +22,13 @@ Run test and lint before every commit; both must pass, and CI runs them on Ubunt
 - `curfew/gui.py`: the Tk window; it holds no rules of its own.
 - `curfew/assets/`: `curfew.svg` is the icon master; the PNG files and `curfew.ico` are
   rendered from it.
-- `.github/workflows/release.yml`: builds `Curfew.exe` on every pull request and, for a tag
-  `vX.Y.Z` equal to the version in `pyproject.toml` and `curfew/__init__.py`, attaches it to
-  a draft release.
-- `requirements-exe.txt`: hash-locked packaging tool for that build; regenerate it with
-  `echo pyinstaller==X.Y.Z | uv pip compile - --generate-hashes --python-platform windows
-  --python-version 3.14 --no-header -o requirements-exe.txt`.
+- `curfew/assets/curfew.desktop`: the menu entry shipped with the Linux program.
+- `.github/workflows/release.yml`: builds `Curfew.exe` and the Linux archive on every pull
+  request and, for a tag `vX.Y.Z` equal to the version in `pyproject.toml` and
+  `curfew/__init__.py`, attaches them to a draft release.
+- `requirements-build.txt`: hash-locked packaging tool for those builds; regenerate it with
+  `echo pyinstaller==X.Y.Z | uv pip compile - --generate-hashes --universal
+  --python-version 3.14 --no-header -o requirements-build.txt`.
 - `tests/`: pytest; the command runner and the system path are replaced, never executed.
 
 ## Rules
@@ -46,7 +47,7 @@ Run test and lint before every commit; both must pass, and CI runs them on Ubunt
 
 ## Generated files
 
-`curfew/assets/*.png`, `curfew/assets/curfew.ico` and `requirements-exe.txt` are generated;
+`curfew/assets/*.png`, `curfew/assets/curfew.ico` and `requirements-build.txt` are generated;
 change the source and generate them again instead of editing them.
 
 ## Discuss first

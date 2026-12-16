@@ -24,7 +24,8 @@ system.
 
 - Windows 10 or newer, or Ubuntu 22.04 or newer
 - Python 3.11 or newer with Tk, which the python.org installer for Windows includes; on Ubuntu
-  install `python3-tk`. `Curfew.exe` for Windows carries its own and needs neither.
+  install `python3-tk`. The released programs for Windows and Ubuntu carry their own and need
+  neither.
 
 ## Installation
 
@@ -44,8 +45,24 @@ python -m pip install .
 
 ### Ubuntu
 
-Ubuntu does not allow `pip install` into the system Python, so use pipx or a virtual
-environment created with access to the system's Tk binding:
+Download `curfew-linux-x86_64.tar.gz` from the
+[releases page](https://github.com/SENAI4LIFE/Curfew/releases). It holds the program, which
+needs no Python, with its menu entry and icon. Install them for the current user:
+
+```
+tar -xzf curfew-linux-x86_64.tar.gz
+install -D curfew ~/.local/bin/curfew
+install -Dm644 curfew.desktop ~/.local/share/applications/curfew.desktop
+install -Dm644 curfew.png ~/.local/share/icons/hicolor/256x256/apps/curfew.png
+```
+
+Curfew then appears in the applications menu. If `~/.local/bin` did not exist before, log out
+and in once so the session finds it. `curfew-linux-x86_64.tar.gz.sha256` holds the archive's
+SHA-256 checksum for `sha256sum -c`.
+
+For the terminal command as well, install from a checkout. Ubuntu does not allow `pip install`
+into the system Python, so use a virtual environment created with access to the system's Tk
+binding:
 
 ```
 sudo apt install python3-tk python3-venv
