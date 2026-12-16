@@ -1,0 +1,98 @@
+<p align="center">
+  <img src="curfew/assets/curfew-256.png" width="96" alt="Curfew icon: a white power symbol on an indigo tile">
+</p>
+
+# Curfew
+
+Curfew schedules or cancels the shutdown of a Windows or Ubuntu computer after a chosen delay.
+
+[![CI](https://github.com/SENAI4LIFE/Curfew/actions/workflows/ci.yml/badge.svg)](https://github.com/SENAI4LIFE/Curfew/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](https://www.python.org/downloads/)
+[![Lint: Ruff](https://img.shields.io/badge/lint-ruff-000000.svg)](https://github.com/astral-sh/ruff)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Ubuntu-lightgrey.svg)](#requirements)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+Turning a computer off after a download, a render or a film means remembering the right
+`shutdown` flags and converting minutes to seconds. Curfew is a small window, and an
+equivalent terminal command, that takes a number of minutes, asks for confirmation and hands
+the timer to the operating system. It then has nothing left to do: the window can be closed
+and no process of Curfew stays running. It does not restart, suspend, hibernate or lock the
+computer, does not run at a clock time or on a recurring schedule, and does not start with the
+system.
+
+## Requirements
+
+- Windows 10 or newer, or Ubuntu 22.04 or newer
+- Python 3.11 or newer with Tk, which the python.org installer for Windows includes; on Ubuntu
+  install `python3-tk`
+
+## Installation
+
+### Windows
+
+Install from a checkout with pipx (recommended) or pip:
+
+```
+pipx install .
+python -m pip install .
+```
+
+### Ubuntu
+
+Ubuntu does not allow `pip install` into the system Python, so use pipx or a virtual
+environment created with access to the system's Tk binding:
+
+```
+sudo apt install python3-tk python3-venv
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install .
+```
+
+## Usage
+
+Open the window with `curfew` (or `curfew-gui` on Windows, which opens no console window),
+choose the minutes and press Schedule. Cancel shutdown removes a pending shutdown.
+
+The same from a terminal:
+
+```
+curfew schedule 45
+curfew cancel
+```
+
+The delay is a whole number of minutes from 1 to 1440 (24 hours). On Windows a shutdown that
+is already pending must be cancelled before another one can be scheduled; on Ubuntu the new
+delay replaces the pending one.
+
+### Safeguards and their limits
+
+- Scheduling always asks for confirmation. The window's dialog defaults to Cancel, and
+  `curfew schedule` requires `yes` typed at an interactive terminal: there is no flag to skip
+  it and piped or redirected input is refused, so a script or a scheduled task cannot make
+  Curfew shut the computer down.
+- Curfew can run exactly two things: the system's shutdown command with a validated number,
+  or with its cancel flag. The command is addressed by its absolute system path, never through
+  `PATH`, and runs without a shell.
+- Curfew opens no network port, reads no configuration file, stores nothing and never asks for
+  elevated privileges.
+
+These safeguards cover what can be done through Curfew. They do not restrict the operating
+system: a program already running under the same user account can call the system's shutdown
+command itself. Whether a user may shut the machine down at all is decided by the operating
+system; on Ubuntu a user who is not on the local active session, for example over SSH, is
+refused.
+
+## Development
+
+```
+python -m pip install -e ".[dev]"
+python -m pytest
+ruff check .
+```
+
+The tests never run the real shutdown command.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
